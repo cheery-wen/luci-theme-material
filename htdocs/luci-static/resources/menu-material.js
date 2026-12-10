@@ -32,10 +32,16 @@ return baseclass.extend({
 		document.querySelector(".main > .loading").style.opacity = '0';
 		document.querySelector(".main > .loading").style.visibility = 'hidden';
 
-		if (window.innerWidth <= 1152)
-			document.querySelector('.main-left').style.width = '0';
+		this.isMobile = window.innerWidth <= 1152;
 
-		window.addEventListener('resize', this.handleSidebarToggle, true);
+		if (this.isMobile) {
+			const mainLeft = document.querySelector('.main-left');
+			mainLeft.style.width = '0';
+			mainLeft.style.visibility = 'hidden';
+		}
+
+		window.addEventListener('resize',
+			ui.createHandlerFn(this, 'handleSidebarToggle'), true);
 	},
 
 	handleMenuExpand(ev) {
@@ -171,17 +177,24 @@ return baseclass.extend({
 		const mainLeft = document.querySelector('.main-left');
 
 		if (ev.type == 'resize') {
+			const isMobile = width <= 1152;
+
+			if (isMobile == this.isMobile)
+				return;
+
+			this.isMobile = isMobile;
+
 			darkMask.style.visibility = 'hidden';
 			darkMask.style.opacity = '0';
 			mainRight.style['overflow-y'] = 'visible';
 
-			if (width > 1152) {
-				mainLeft.style.width = '';
-				mainLeft.style.visibility = '';
-			}
-			else {
+			if (isMobile) {
 				mainLeft.style.width = '0';
 				mainLeft.style.visibility = 'hidden';
+			}
+			else {
+				mainLeft.style.width = '';
+				mainLeft.style.visibility = '';
 			}
 
 			return;
