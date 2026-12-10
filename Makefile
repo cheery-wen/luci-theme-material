@@ -14,7 +14,7 @@ LUCI_URL:=https://github.com/cheery-wen/luci-theme-material
 
 PKG_NAME:=luci-theme-material
 PKG_VERSION:=0.2.19
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 PKG_LICENSE:=Apache-2.0
 
 define Package/luci-theme-material/postrm
@@ -34,6 +34,8 @@ esac
 	fi
 
 	uci commit luci
+
+	rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/* >/dev/null 2>&1 || true
 }
 
 exit 0
