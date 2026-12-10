@@ -80,7 +80,7 @@ return baseclass.extend({
 			const isActive = (L.env.dispatchpath[l] == child.name);
 			const hasChildren = submenu.children.length;
 
-			ul.appendChild(E('li', { 'class': (hasChildren ? 'slide' + (isActive ? ' active' : '') : (isActive ? ' active' : ''))}, [
+			ul.appendChild(E('li', { 'class': (hasChildren ? 'slide' + (isActive ? ' active' : '') : (isActive ? 'active' : ''))}, [
 				E('a', {
 					'href': hasChildren ? '#' : L.url(url, child.name),
 					'class': hasChildren ? 'menu' + (isActive ? ' active' : '') : '',
@@ -169,9 +169,27 @@ return baseclass.extend({
 		const darkMask = document.querySelector('.darkMask');
 		const mainRight = document.querySelector('.main-right');
 		const mainLeft = document.querySelector('.main-left');
+
+		if (ev.type == 'resize') {
+			darkMask.style.visibility = 'hidden';
+			darkMask.style.opacity = '0';
+			mainRight.style['overflow-y'] = 'visible';
+
+			if (width > 1152) {
+				mainLeft.style.width = '';
+				mainLeft.style.visibility = '';
+			}
+			else {
+				mainLeft.style.width = '0';
+				mainLeft.style.visibility = 'hidden';
+			}
+
+			return;
+		}
+
 		let open = mainLeft.style.width == '';
 
-		if (width > 1152 || ev.type == 'resize')
+		if (width > 1152)
 			open = true;
 
 		darkMask.style.visibility = open ? '' : 'visible';
