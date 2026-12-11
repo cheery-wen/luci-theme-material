@@ -67,22 +67,15 @@ jobs:
       - name: Prepare Material package
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
-          mkdir -p feeds/luci/luci-theme-material
+          mkdir -p package/luci-theme-material
 
           git -C "$GITHUB_WORKSPACE" archive HEAD \
-            | tar -x -C feeds/luci/luci-theme-material
+            | tar -x -C package/luci-theme-material
 
-          test -f feeds/luci/luci-theme-material/Makefile
+          test -f package/luci-theme-material/Makefile
 
           grep -q 'include $(TOPDIR)/feeds/luci/luci.mk' \
-            feeds/luci/luci-theme-material/Makefile
-
-          # Refresh local feed indexes so the custom package is discoverable.
-          ./scripts/feeds update -i
-
-          ./scripts/feeds install -p luci luci-theme-material
-
-          test -f package/feeds/luci/luci-theme-material/Makefile
+            package/luci-theme-material/Makefile
 
       - name: Configure package
         working-directory: ${{ runner.temp }}/openwrt-sdk
@@ -94,7 +87,7 @@ jobs:
       - name: Compile Material Theme
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
-          make package/feeds/luci/luci-theme-material/compile \
+          make package/luci-theme-material/compile \
             V=s \
             -j"$(nproc)"
 
