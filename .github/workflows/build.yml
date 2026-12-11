@@ -67,15 +67,19 @@ jobs:
       - name: Prepare Material package
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
-          mkdir -p package/feeds/luci/luci-theme-material
+          mkdir -p feeds/luci/luci-theme-material
 
           git -C "$GITHUB_WORKSPACE" archive HEAD \
-            | tar -x -C package/feeds/luci/luci-theme-material
+            | tar -x -C feeds/luci/luci-theme-material
 
-          test -f package/feeds/luci/luci-theme-material/Makefile
+          test -f feeds/luci/luci-theme-material/Makefile
 
           grep -q 'include $(TOPDIR)/feeds/luci/luci.mk' \
-            package/feeds/luci/luci-theme-material/Makefile
+            feeds/luci/luci-theme-material/Makefile
+
+          ./scripts/feeds install -p luci luci-theme-material
+
+          test -f package/feeds/luci/luci-theme-material/Makefile
 
       - name: Configure package
         working-directory: ${{ runner.temp }}/openwrt-sdk
