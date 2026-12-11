@@ -78,6 +78,8 @@ jobs:
       - name: Configure package
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
+          make defconfig
+
           sed -i \
             '/^CONFIG_PACKAGE_luci-theme-material=/d; /^# CONFIG_PACKAGE_luci-theme-material is not set$/d' \
             .config
