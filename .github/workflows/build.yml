@@ -58,11 +58,11 @@ jobs:
             -C "$RUNNER_TEMP/openwrt-sdk" \
             --strip-components=1
 
-      - name: Update LuCI feed
+      - name: Update and install feeds
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
-          ./scripts/feeds update luci
-          ./scripts/feeds install -p luci luci-base
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
 
       - name: Prepare Material package
         working-directory: ${{ runner.temp }}/openwrt-sdk
