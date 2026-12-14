@@ -1,43 +1,33 @@
+
 {#
-	Netora LuCI Theme
-	Footer template for official OpenWrt 25.12 Ucode template architecture.
+	Material is a clean HTML5 theme for LuCI. It is based on luci-theme-bootstrap and MUI
 
-	Copyright (C) 2026 Netora Theme Contributors
-	Licensed under the Apache License, Version 2.0
-#}
+	luci-theme-material
+	Copyright 2015 Lutty Yang <lutty@wcan.in>
 
-{% if (!blank_page): %}
+	Have a bug? Please create an issue here on GitHub!
+	https://github.com/LuttyYang/luci-theme-material/issues
 
-				</div>
+	luci-theme-bootstrap:
+	Copyright 2008 Steven Barth <steven@midlink.org>
+	Copyright 2008 Jo-Philipp Wich <jow@openwrt.org>
+	Copyright 2012 David Menting <david@nut-bolt.nl>
+
+	MUI:
+	https://github.com/muicss/mui
+
+	Licensed to the public under the Apache License 2.0
+-#}
+
 			</div>
-
 			<footer class="mobile-hide">
-				<span>
-					<a href="https://github.com/openwrt/luci"
-						target="_blank" rel="noreferrer">
-						Powered by {{ version.luciname }} ({{ version.luciversion }})
-					</a>
-					|
-					<span>Netora v1.0.0</span>
-					|
-					<a href="{{ entityencode(version.disturl ?? '#', true) }}"
-						target="_blank" rel="noreferrer">
-						{{ version.distname }} {{ version.distversion }}-{{ version.distrevision }}
-					</a>
-					{% if (lua_active): %}
-						| {{ _('Lua compatibility mode active') }}
-					{% endif %}
-				</span>
+				<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">Powered by {{ version.luciname }} ({{ version.luciversion }})</a> /
+				{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})
 			</footer>
-
-			<script>
-				L.require('menu-netora');
-			</script>
-
 		</div>
 	</div>
 
-{% endif %}
+	<script>L.require('menu-material')</script>
 
 </body>
 </html>
