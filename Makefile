@@ -1,23 +1,56 @@
 #
-# LuCI Material Theme
-# Copyright 2015 Lutty Yang <lutty@wcan.in>
+# Netora LuCI Theme
+# Modern responsive LuCI theme for official OpenWrt 25.12+
 #
+# Copyright (C) 2026 Netora Theme Contributors
 # Licensed under the Apache License, Version 2.0
-# http://www.apache.org/licenses/LICENSE-2.0
 #
 
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=Material Theme
+LUCI_TITLE:=Netora Theme
 LUCI_DEPENDS:=+luci-base
-LUCI_URL:=https://github.com/cheery-wen/luci-theme-material
 
-PKG_NAME:=luci-theme-material
-PKG_VERSION:=0.2.19
-PKG_RELEASE:=5
+PKG_VERSION:=1.0.0
+PKG_RELEASE:=1
+
 PKG_LICENSE:=Apache-2.0
+PKG_LICENSE_FILES:=LICENSE NOTICE
+LUCI_URL:=https://github.com/cheery-wen/luci-theme-netora
 
-define Package/luci-theme-material/postrm
+# Register the theme when installed on an already running system.
+# Safely migrate mediaurlbase if it points to a removed or missing theme.
+# Firmware image installations use the uci-defaults script on first boot.
+define Package/luci-theme-netora/postinst
+#!/bin/sh
+
+[ -n "$${IPKG_INSTROOT}" ] || {
+	uci set luci.themes.Netora='/luci-static/netora'
+
+	current_theme="$$(uci -q get luci.main.mediaurlbase)"
+	if [ -z "$$current_theme" ]; then
+		uci set luci.main.mediaurlbase='/luci-static/netora'
+	else
+		theme_dir="$${current_theme#/luci-static/}"
+		if [ -n "$$theme_dir" ] && [ "$$theme_dir" != "$$current_theme" ]; then
+			if [ ! -d "/www/luci-static/$$theme_dir" ] || \
+				[ ! -f "/usr/share/ucode/luci/template/themes/$$theme_dir/header.ut" ]; then
+				uci set luci.main.mediaurlbase='/luci-static/netora'
+			fi
+		fi
+	fi
+
+	uci commit luci
+
+	rm -f /tmp/luci-indexcache.*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/rpcd reload 2>/dev/null || true
+}
+
+exit 0
+endef
+
+define Package/luci-theme-netora/postrm
 #!/bin/sh
 
 case "$$1" in
@@ -25,17 +58,44 @@ case "$$1" in
 esac
 
 [ -n "$${IPKG_INSTROOT}" ] || {
-	uci -q delete luci.themes.Material
+	# Keep registration intact if Netora files still exist (e.g. during upgrade)
+	if [ -f /usr/share/ucode/luci/template/themes/netora/header.ut ] && \
+		[ -d /www/luci-static/netora ]; then
+		exit 0
+	fi
 
-	if [ "$$(uci -q get luci.main.mediaurlbase)" = "/luci-static/material" ] &&
-		[ -d /www/luci-static/bootstrap ] &&
-		[ -f /usr/share/ucode/luci/template/themes/bootstrap/header.ut ]; then
-		uci set luci.main.mediaurlbase='/luci-static/bootstrap'
+	uci -q delete luci.themes.Netora
+
+	if [ "$$(uci -q get luci.main.mediaurlbase)" = "/luci-static/netora" ]; then
+		if [ -d /www/luci-static/bootstrap ] && \
+			[ -f /usr/share/ucode/luci/template/themes/bootstrap/header.ut ]; then
+			uci set luci.main.mediaurlbase='/luci-static/bootstrap'
+		else
+			fallback_theme=""
+			for candidate in $$(uci -q show luci.themes | sed -n "s/^luci\.themes\.[^=]*='\([^']*\)'$$/\1/p"); do
+				[ "$$candidate" = "/luci-static/netora" ] && continue
+				tdir="$${candidate#/luci-static/}"
+				if [ -n "$$tdir" ] && [ "$$tdir" != "$$candidate" ] && \
+					[ -d "/www/luci-static/$$tdir" ] && \
+					[ -f "/usr/share/ucode/luci/template/themes/$$tdir/header.ut" ]; then
+					fallback_theme="$$candidate"
+					break
+				fi
+			done
+
+			if [ -n "$$fallback_theme" ]; then
+				uci set luci.main.mediaurlbase="$$fallback_theme"
+			else
+				uci -q delete luci.main.mediaurlbase
+			fi
+		fi
 	fi
 
 	uci commit luci
 
-	rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/* >/dev/null 2>&1 || true
+	rm -f /tmp/luci-indexcache*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/rpcd reload 2>/dev/null || true
 }
 
 exit 0
